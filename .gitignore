@@ -1,0 +1,17 @@
+.runtime/
+*.key
+*.pem
+*.secret
+node_modules/
+*.sqlite*
+.env
+
+.env
+.env.*
+*.pem
+*.key
+*.sqlite*
+node_modules/
+credentials/
+certs/
+services/*

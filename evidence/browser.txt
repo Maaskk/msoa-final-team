@@ -1,0 +1,3 @@
+PASS Guest browsing and customer sign-in
+PASS Product, cart, payment and order confirmation
+PASS Customer order history and cancellation

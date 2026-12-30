@@ -1,0 +1,186 @@
+Trial 40m per replica | 2026-12-30T22:35:15.486Z
+namespace/lab9-40m-1798670115485 created
+deployment.apps/lab9-auth created
+deployment.apps/lab9-catalog created
+deployment.apps/lab9-inventory created
+deployment.apps/lab9-orders created
+deployment.apps/lab9-payments created
+deployment.apps/lab9-shipping created
+$ kubectl -n lab9-40m-1798670115485 get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+lab9-auth        3/3     3            3           62s
+lab9-catalog     3/3     3            3           62s
+lab9-inventory   3/3     3            3           62s
+lab9-orders      3/3     3            3           62s
+lab9-payments    3/3     3            3           62s
+lab9-shipping    3/3     3            3           62s
+$ kubectl -n lab9-40m-1798670115485 top pods
+NAME                              CPU(cores)   MEMORY(bytes)   
+lab9-auth-6bdf8b46c9-h7fbs        41m          11Mi            
+lab9-auth-6bdf8b46c9-hp967        41m          11Mi            
+lab9-auth-6bdf8b46c9-wnzd5        41m          11Mi            
+lab9-catalog-6979745bb7-6hvkw     42m          10Mi            
+lab9-catalog-6979745bb7-r5kxq     41m          11Mi            
+lab9-catalog-6979745bb7-smkvj     40m          11Mi            
+lab9-inventory-69666686bf-26wbl   41m          12Mi            
+lab9-inventory-69666686bf-5lm6g   41m          12Mi            
+lab9-inventory-69666686bf-nb64g   41m          11Mi            
+lab9-orders-5d85d6bc79-67hkk      41m          12Mi            
+lab9-orders-5d85d6bc79-hjf8v      40m          12Mi            
+lab9-orders-5d85d6bc79-wzszg      40m          13Mi            
+lab9-payments-84c6bcdb6c-74fx9    41m          13Mi            
+lab9-payments-84c6bcdb6c-7s46c    41m          13Mi            
+lab9-payments-84c6bcdb6c-dnl8z    41m          12Mi            
+lab9-shipping-f8c6b9499-478cf     42m          13Mi            
+lab9-shipping-f8c6b9499-98n7s     41m          12Mi            
+lab9-shipping-f8c6b9499-rc2sc     41m          11Mi
+horizontalpodautoscaler.autoscaling/lab9-auth created
+horizontalpodautoscaler.autoscaling/lab9-catalog created
+horizontalpodautoscaler.autoscaling/lab9-inventory created
+horizontalpodautoscaler.autoscaling/lab9-orders created
+horizontalpodautoscaler.autoscaling/lab9-payments created
+horizontalpodautoscaler.autoscaling/lab9-shipping created
+First decision lab9-auth | reported CPU 20% | desired 1
+First decision lab9-catalog | reported CPU 20% | desired 1
+First decision lab9-inventory | reported CPU 20% | desired 1
+First decision lab9-orders | reported CPU 20% | desired 1
+First decision lab9-payments | reported CPU 20% | desired 1
+First decision lab9-shipping | reported CPU 20% | desired 1
+$ kubectl -n lab9-40m-1798670115485 get hpa
+NAME             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+lab9-auth        Deployment/lab9-auth        cpu: 20%/70%   1         6         3          50s
+lab9-catalog     Deployment/lab9-catalog     cpu: 20%/70%   1         6         3          50s
+lab9-inventory   Deployment/lab9-inventory   cpu: 20%/70%   1         6         3          50s
+lab9-orders      Deployment/lab9-orders      cpu: 20%/70%   1         6         3          50s
+lab9-payments    Deployment/lab9-payments    cpu: 20%/70%   1         6         3          50s
+lab9-shipping    Deployment/lab9-shipping    cpu: 20%/70%   1         6         3          50s
+$ kubectl -n lab9-40m-1798670115485 get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+lab9-auth        1/1     1            1           112s
+lab9-catalog     1/1     1            1           112s
+lab9-inventory   1/1     1            1           112s
+lab9-orders      1/1     1            1           112s
+lab9-payments    1/1     1            1           112s
+lab9-shipping    1/1     1            1           112s
+$ kubectl -n lab9-40m-1798670115485 top pods
+NAME                              CPU(cores)   MEMORY(bytes)   
+lab9-auth-6bdf8b46c9-h7fbs        41m          12Mi            
+lab9-auth-6bdf8b46c9-hp967        41m          13Mi            
+lab9-auth-6bdf8b46c9-wnzd5        41m          12Mi            
+lab9-catalog-6979745bb7-6hvkw     41m          13Mi            
+lab9-catalog-6979745bb7-r5kxq     41m          13Mi            
+lab9-catalog-6979745bb7-smkvj     40m          13Mi            
+lab9-inventory-69666686bf-26wbl   41m          13Mi            
+lab9-inventory-69666686bf-5lm6g   40m          14Mi            
+lab9-inventory-69666686bf-nb64g   41m          13Mi            
+lab9-orders-5d85d6bc79-67hkk      40m          13Mi            
+lab9-orders-5d85d6bc79-hjf8v      41m          13Mi            
+lab9-orders-5d85d6bc79-wzszg      41m          13Mi            
+lab9-payments-84c6bcdb6c-74fx9    41m          13Mi            
+lab9-payments-84c6bcdb6c-7s46c    40m          14Mi            
+lab9-payments-84c6bcdb6c-dnl8z    41m          13Mi            
+lab9-shipping-f8c6b9499-478cf     41m          13Mi            
+lab9-shipping-f8c6b9499-98n7s     41m          13Mi            
+lab9-shipping-f8c6b9499-rc2sc     40m          13Mi
+$ kubectl -n lab9-40m-1798670115485 get events --field-selector reason=SuccessfulRescale
+LAST SEEN   TYPE     REASON              OBJECT                                   MESSAGE
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-auth        New size: 1; reason: All metrics below target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-catalog     New size: 1; reason: All metrics below target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-inventory   New size: 1; reason: All metrics below target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-orders      New size: 1; reason: All metrics below target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-payments    New size: 1; reason: All metrics below target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-shipping    New size: 1; reason: All metrics below target
+namespace "lab9-40m-1798670115485" deleted
+Trial 180m per replica | 2026-12-30T22:37:10.182Z
+namespace/lab9-180m-1798670230182 created
+deployment.apps/lab9-auth created
+deployment.apps/lab9-catalog created
+deployment.apps/lab9-inventory created
+deployment.apps/lab9-orders created
+deployment.apps/lab9-payments created
+deployment.apps/lab9-shipping created
+$ kubectl -n lab9-180m-1798670230182 get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+lab9-auth        3/3     3            3           79s
+lab9-catalog     3/3     3            3           79s
+lab9-inventory   3/3     3            3           79s
+lab9-orders      3/3     3            3           79s
+lab9-payments    3/3     3            3           78s
+lab9-shipping    3/3     3            3           78s
+$ kubectl -n lab9-180m-1798670230182 top pods
+NAME                             CPU(cores)   MEMORY(bytes)   
+lab9-auth-5d7f56b79b-j8xxv       181m         13Mi            
+lab9-auth-5d7f56b79b-jsvb4       181m         13Mi            
+lab9-auth-5d7f56b79b-q747n       180m         13Mi            
+lab9-catalog-64fbcf8444-7rdq5    180m         13Mi            
+lab9-catalog-64fbcf8444-r8jv4    181m         14Mi            
+lab9-catalog-64fbcf8444-t82fl    181m         13Mi            
+lab9-inventory-597d86b46-d8xj6   181m         13Mi            
+lab9-inventory-597d86b46-gs4t8   181m         12Mi            
+lab9-inventory-597d86b46-v2gkb   180m         13Mi            
+lab9-orders-7d5ccff644-4zxg9     181m         13Mi            
+lab9-orders-7d5ccff644-5zd4q     181m         13Mi            
+lab9-orders-7d5ccff644-v5vmg     182m         13Mi            
+lab9-payments-68c8b5b6b4-2qnzm   180m         14Mi            
+lab9-payments-68c8b5b6b4-b5hrf   180m         14Mi            
+lab9-payments-68c8b5b6b4-j5ft7   180m         14Mi            
+lab9-shipping-64bd5bd4d4-4qflr   181m         12Mi            
+lab9-shipping-64bd5bd4d4-vmdc4   181m         13Mi            
+lab9-shipping-64bd5bd4d4-wrlw5   180m         13Mi
+horizontalpodautoscaler.autoscaling/lab9-auth created
+horizontalpodautoscaler.autoscaling/lab9-catalog created
+horizontalpodautoscaler.autoscaling/lab9-inventory created
+horizontalpodautoscaler.autoscaling/lab9-orders created
+horizontalpodautoscaler.autoscaling/lab9-payments created
+horizontalpodautoscaler.autoscaling/lab9-shipping created
+First decision lab9-auth | reported CPU 90% | desired 4
+First decision lab9-catalog | reported CPU 90% | desired 4
+First decision lab9-inventory | reported CPU 90% | desired 4
+First decision lab9-orders | reported CPU 90% | desired 4
+First decision lab9-payments | reported CPU 90% | desired 4
+First decision lab9-shipping | reported CPU 90% | desired 4
+$ kubectl -n lab9-180m-1798670230182 get hpa
+NAME             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+lab9-auth        Deployment/lab9-auth        cpu: 90%/70%   1         6         3          19s
+lab9-catalog     Deployment/lab9-catalog     cpu: 90%/70%   1         6         3          19s
+lab9-inventory   Deployment/lab9-inventory   cpu: 90%/70%   1         6         3          19s
+lab9-orders      Deployment/lab9-orders      cpu: 90%/70%   1         6         3          19s
+lab9-payments    Deployment/lab9-payments    cpu: 90%/70%   1         6         3          19s
+lab9-shipping    Deployment/lab9-shipping    cpu: 90%/70%   1         6         3          19s
+$ kubectl -n lab9-180m-1798670230182 get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+lab9-auth        4/4     4            4           99s
+lab9-catalog     4/4     4            4           99s
+lab9-inventory   4/4     4            4           99s
+lab9-orders      4/4     4            4           99s
+lab9-payments    4/4     4            4           98s
+lab9-shipping    4/4     4            4           98s
+$ kubectl -n lab9-180m-1798670230182 top pods
+NAME                             CPU(cores)   MEMORY(bytes)   
+lab9-auth-5d7f56b79b-j8xxv       180m         13Mi            
+lab9-auth-5d7f56b79b-jsvb4       180m         13Mi            
+lab9-auth-5d7f56b79b-q747n       181m         13Mi            
+lab9-catalog-64fbcf8444-7rdq5    181m         13Mi            
+lab9-catalog-64fbcf8444-r8jv4    181m         14Mi            
+lab9-catalog-64fbcf8444-t82fl    181m         13Mi            
+lab9-inventory-597d86b46-d8xj6   181m         13Mi            
+lab9-inventory-597d86b46-gs4t8   180m         13Mi            
+lab9-inventory-597d86b46-v2gkb   181m         13Mi            
+lab9-orders-7d5ccff644-4zxg9     181m         13Mi            
+lab9-orders-7d5ccff644-5zd4q     181m         13Mi            
+lab9-orders-7d5ccff644-v5vmg     180m         13Mi            
+lab9-payments-68c8b5b6b4-2qnzm   181m         14Mi            
+lab9-payments-68c8b5b6b4-b5hrf   181m         14Mi            
+lab9-payments-68c8b5b6b4-j5ft7   181m         14Mi            
+lab9-shipping-64bd5bd4d4-4qflr   180m         12Mi            
+lab9-shipping-64bd5bd4d4-vmdc4   180m         14Mi            
+lab9-shipping-64bd5bd4d4-wrlw5   180m         13Mi
+$ kubectl -n lab9-180m-1798670230182 get events --field-selector reason=SuccessfulRescale
+LAST SEEN   TYPE     REASON              OBJECT                                   MESSAGE
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-auth        New size: 4; reason: cpu resource utilization (percentage of request) above target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-catalog     New size: 4; reason: cpu resource utilization (percentage of request) above target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-inventory   New size: 4; reason: cpu resource utilization (percentage of request) above target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-orders      New size: 4; reason: cpu resource utilization (percentage of request) above target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-payments    New size: 4; reason: cpu resource utilization (percentage of request) above target
+5s          Normal   SuccessfulRescale   horizontalpodautoscaler/lab9-shipping    New size: 4; reason: cpu resource utilization (percentage of request) above target
+namespace "lab9-180m-1798670230182" deleted

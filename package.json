@@ -1,0 +1,16 @@
+{
+  "name": "msoa-lab9-team",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --no-warnings tools/demo.mjs --shop",
+    "demo": "node --no-warnings tools/demo.mjs --live",
+    "test": "node --no-warnings tools/demo.mjs",
+    "docker:up": "node tools/prepare.mjs && docker compose up -d --force-recreate --build",
+    "docker:test": "node tools/verify-compose.mjs",
+    "docker:down": "docker compose down",
+    "build:web": "node tools/build-web.mjs"
+  }
+}

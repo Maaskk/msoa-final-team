@@ -1,0 +1,36 @@
+import {chromium} from 'playwright';
+import {existsSync} from 'node:fs';
+const edge='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser=await chromium.launch({headless:true,...(existsSync(edge)?{executablePath:edge}:{})});
+const tab=await browser.newPage({baseURL:'http://127.0.0.1:19090'});
+tab.setDefaultTimeout(13000);
+tab.on('dialog',dialog=>dialog.accept());
+tab.on('pageerror',e=>console.error(e.message));
+await tab.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:19090/')?r.continue():r.abort());
+const button=name=>tab.getByRole('button',{name}).first();
+const input=(name,value)=>tab.locator('input[name="'+name+'"]').fill(value);
+try{
+  await tab.goto('/products');
+  await button(/sign in to shop/i).click();
+  await input('email','demo@msoa.shop');
+  await input('password','demo123');
+  await button(/^sign in$/i).click();
+  await tab.waitForURL(u=>u.pathname!=='/login');
+  console.log('PASS Guest browsing and customer sign-in');
+  await tab.goto('/products');
+  await button(/add to cart/i).click();
+  await tab.waitForTimeout(350);
+  await tab.goto('/cart');
+  await button(/proceed to checkout/i).click();
+  await input('name','Lab customer');
+  await input('email','demo@msoa.shop');
+  await input('address','Test street');
+  await input('city','Rabat');
+  await button(/place order/i).click();
+  await tab.getByText(/order confirmed/i).first().waitFor();
+  console.log('PASS Product, cart, payment and order confirmation');
+  await button(/view my orders/i).click();
+  await button(/cancel order/i).click();
+  await tab.getByText('CANCELLED',{exact:true}).first().waitFor();
+  console.log('PASS Customer order history and cancellation');
+} finally {await browser.close();}

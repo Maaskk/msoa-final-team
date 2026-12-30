@@ -1,0 +1,296 @@
+name: msoa-team-lab9
+services:
+  auth:
+    environment:
+      DEMO_CUSTOMER: '1'
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-auth:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    build: ./services/auth
+    image: msoa-lab9-auth:local
+    volumes:
+    - ./.runtime/auth:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    depends_on:
+      db-auth:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  catalog:
+    build: ./services/catalog
+    image: msoa-lab9-catalog:local
+    volumes:
+    - ./.runtime/catalog:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-catalog:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-catalog:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  inventory:
+    build: ./services/inventory
+    image: msoa-lab9-inventory:local
+    volumes:
+    - ./.runtime/inventory:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-inventory:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-inventory:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  orders:
+    build: ./services/orders
+    image: msoa-lab9-orders:local
+    volumes:
+    - ./.runtime/orders:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-orders:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-orders:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  payments:
+    build: ./services/payments
+    image: msoa-lab9-payments:local
+    volumes:
+    - ./.runtime/payments:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-payments:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-payments:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  shipping:
+    build: ./services/shipping
+    image: msoa-lab9-shipping:local
+    volumes:
+    - ./.runtime/shipping:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-shipping:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-shipping:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  analytics:
+    build: ./services/analytics
+    image: msoa-lab9-analytics:local
+    volumes:
+    - ./.runtime/analytics:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-analytics:5432/msoa
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      db-analytics:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  gateway:
+    build: ./gateway
+    image: msoa-lab9-gateway:local
+    volumes:
+    - ./.runtime/gateway:/run/identity:ro
+    read_only: true
+    tmpfs:
+    - /data:uid=1000,gid=1000,mode=0700
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    ports:
+    - 127.0.0.1:19090:8080
+    depends_on:
+    - auth
+    - catalog
+    - inventory
+    - orders
+    - payments
+    - shipping
+    - analytics
+  db-auth:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-auth:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-catalog:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-catalog:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-inventory:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-inventory:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-orders:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-orders:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-payments:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-payments:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-shipping:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-shipping:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  db-analytics:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: msoa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: msoa
+    volumes:
+    - db-analytics:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U msoa
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: '0'
+      KAFKA_NUM_PARTITIONS: '1'
+    volumes:
+    - kafka-data:/var/lib/kafka/data
+volumes:
+  db-auth: {}
+  db-catalog: {}
+  db-inventory: {}
+  db-orders: {}
+  db-payments: {}
+  db-shipping: {}
+  db-analytics: {}
+  kafka-data: {}

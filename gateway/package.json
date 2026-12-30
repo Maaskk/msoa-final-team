@@ -1,0 +1,11 @@
+{
+  "name": "lab9-gateway",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node index.mjs"
+  }
+}

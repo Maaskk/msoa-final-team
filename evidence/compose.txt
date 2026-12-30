@@ -1,0 +1,30 @@
+Storefront and compiled React bundle available
+POST /api/auth/login 200
+GET /api/auth/me 200
+POST /api/auth/register 200
+POST /api/auth/login 200
+GET /api/orders 401
+GET /api/orders 401
+GET /api/analytics/summary 403
+GET /products/1 200
+GET /api/inventory/1 200
+POST /api/inventory/check 200
+POST /api/orders 200
+GET /api/inventory/1 200
+GET /api/orders/f79b350a-0dab-42a0-acc8-5c88b7798793 403
+POST /api/payments 200
+POST /api/shipments 200
+PATCH /api/shipments/117732d7-a915-446f-a92c-e3360129c2a4/status 403
+OAuth accounting payments:read 401
+OAuth accounting payments:read 200
+GET /api/payments 200
+POST /api/payments 403
+OAuth warehouse stock:read 200
+GET /api/inventory/1 200
+PATCH /api/inventory/1 403
+PATCH /api/products/1 403
+POST /api/orders/f79b350a-0dab-42a0-acc8-5c88b7798793/cancel 200
+GET /api/payments/order/f79b350a-0dab-42a0-acc8-5c88b7798793 200
+GET /api/shipments/order/f79b350a-0dab-42a0-acc8-5c88b7798793 200
+GET /api/inventory/1 200
+PASS | 28 gateway checks | Capture, shipping, cancellation, refund and stock restoration verified.
