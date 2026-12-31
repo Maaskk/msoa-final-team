@@ -22,6 +22,9 @@ function staticPage(path, res) {
 }
 export function gateway(ports, lab) {
   return http.createServer(async (req, res) => {
+    const activity={timestamp:new Date().toISOString(),clientIp:req.socket.remoteAddress||"",browser:String(req.headers["user-agent"]||"").slice(0,512),method:req.method,endpoint:String(req.url||"").split("?")[0].slice(0,512)};
+    let service="gateway";
+    res.once("finish",()=>{void connect("gateway","analytics","/internal/analytics/record","POST",{...activity,service,status:res.statusCode}).catch(()=>{});});
     try {
       if (!req.url.startsWith("/") || req.url.startsWith("//"))
         deny(400, "Invalid path");
@@ -64,6 +67,9 @@ export function gateway(ports, lab) {
       }
       let target = path.split("/")[2];
       if (path === "/oauth/token") target = "auth";
+      if(path==="/activity"&&req.method==="GET"){target="analytics";req.url="/api/analytics/activity";}
+      service=target||"gateway";
+      if(target==="analytics"&&["/activity","/api/analytics/activity","/api/analytics/summary"].includes(path)&&/mobile|android|iphone|ipad|ipod|windows phone/i.test(activity.browser))deny(403,"Desktop client required");
       if (
         path.startsWith("/products") ||
         path.startsWith("/api/v2/products") ||
@@ -71,6 +77,7 @@ export function gateway(ports, lab) {
       )
         target = "catalog";
       if (target === "shipments") target = "shipping";
+      service=target||"gateway";
       if (
         !Object.hasOwn(ports, target) ||
         target === "gateway" ||
@@ -104,14 +111,6 @@ export function gateway(ports, lab) {
           timeout: 6000,
         },
         (reply) => {
-          if (target !== "analytics")
-            connect(
-              "gateway",
-              "analytics",
-              "/internal/analytics/record",
-              "POST",
-              { service: target, status: reply.statusCode },
-            ).catch(() => {});
           res.writeHead(reply.statusCode, reply.headers);
           reply.pipe(res);
         },

@@ -18,6 +18,7 @@ export async function discover(name,port){
   if(registry)try{
     const {instances}=await request("/registry/services/"+encodeURIComponent(name));
     if(instances.length){const x=instances[Math.floor(Math.random()*instances.length)];return {hostname:x.host,port:x.port};}
-  }catch(e){console.warn("Discovery fallback:",e.message);}
+  }catch(e){throw Object.assign(Error("Service discovery unavailable: "+name),{status:503});}
+  if(registry)throw Object.assign(Error("Service not registered: "+name),{status:503});
   return {hostname:process.env.CONTAINER_MODE?name:"127.0.0.1",port};
 }

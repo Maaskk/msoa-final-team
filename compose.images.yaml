@@ -1,0 +1,16 @@
+# Lab 6: use the published service images, not service source code.
+services:
+  auth:
+    image: silent884/msoa-final-auth:latest
+  catalog:
+    image: silent884/msoa-final-catalog:latest
+  inventory:
+    image: silent884/msoa-final-inventory:latest
+  orders:
+    image: silent884/msoa-final-orders:latest
+  payments:
+    image: silent884/msoa-final-payments:latest
+  shipping:
+    image: silent884/msoa-final-shipping:latest
+  analytics:
+    image: silent884/msoa-final-analytics:latest
