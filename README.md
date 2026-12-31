@@ -2,7 +2,7 @@
 
 Service code is deliberately excluded from this repository. Run `bash fetch-services.sh GITHUB_OWNER` to clone the seven separately published repositories into ignored local folders before using the original instructions below. Alternatively copy the sibling service folders locally into services/ with their short names.
 
-**Known gap:** Lab 8 Kafka/MongoDB pipeline is not enabled in the supplied Lab 9 implementation. Earlier lab artifacts need to be reviewed and added separately.
+The final integrated stack uses separate PostgreSQL databases and Kafka CQRS. Earlier lab analysis is in [docs/previous-labs](docs/previous-labs/). The final runtime restores registry discovery and mTLS gRPC stock checks; RabbitMQ and normalized/MongoDB historical storage are not integrated in this revision.
 
 # Lab 9 | Resilience and security of microservices
 

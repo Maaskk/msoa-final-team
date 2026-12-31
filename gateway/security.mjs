@@ -1,3 +1,4 @@
+import {discover} from "./discovery.mjs";
 import { verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import https from "node:https";
@@ -137,7 +138,8 @@ export function tls(name) {
     minVersion: "TLSv1.2",
   };
 }
-export function connect(from, to, path, method = "GET", body) {
+export async function connect(from, to, path, method = "GET", body) {
+  const target = await discover(to, Number(process.env["TLS_" + to] || 9443));
   const context = current.getStore();
   return new Promise((resolve, reject) => {
     const headers = { "Content-Type": "application/json" };
@@ -146,9 +148,9 @@ export function connect(from, to, path, method = "GET", body) {
     const request = https.request(
       {
         ...(from === "none" ? { ca: read("ca.crt") } : tls(from)),
-        hostname: process.env.CONTAINER_MODE ? to : "127.0.0.1",
+        hostname: target.hostname,
         servername: to,
-        port: process.env["TLS_" + to] || 9443,
+        port: target.port,
         path,
         method,
         headers,

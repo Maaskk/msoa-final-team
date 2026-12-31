@@ -5,10 +5,12 @@ services:
       DEMO_CUSTOMER: '1'
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-auth:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
     build: ./services/auth
     image: msoa-lab9-auth:local
     volumes:
     - ./.runtime/auth:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -26,6 +28,7 @@ services:
     image: msoa-lab9-catalog:local
     volumes:
     - ./.runtime/catalog:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -36,6 +39,7 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-catalog:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
     depends_on:
       db-catalog:
         condition: service_healthy
@@ -46,6 +50,7 @@ services:
     image: msoa-lab9-inventory:local
     volumes:
     - ./.runtime/inventory:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -56,6 +61,8 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-inventory:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
+      ENABLE_INVENTORY_GRPC: '1'
     depends_on:
       db-inventory:
         condition: service_healthy
@@ -66,6 +73,7 @@ services:
     image: msoa-lab9-orders:local
     volumes:
     - ./.runtime/orders:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -76,6 +84,8 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-orders:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
+      INVENTORY_GRPC_ADDRESS: inventory:50051
     depends_on:
       db-orders:
         condition: service_healthy
@@ -86,6 +96,7 @@ services:
     image: msoa-lab9-payments:local
     volumes:
     - ./.runtime/payments:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -96,6 +107,7 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-payments:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
     depends_on:
       db-payments:
         condition: service_healthy
@@ -106,6 +118,7 @@ services:
     image: msoa-lab9-shipping:local
     volumes:
     - ./.runtime/shipping:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -116,6 +129,7 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-shipping:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
     depends_on:
       db-shipping:
         condition: service_healthy
@@ -126,6 +140,7 @@ services:
     image: msoa-lab9-analytics:local
     volumes:
     - ./.runtime/analytics:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -136,6 +151,7 @@ services:
     environment:
       DATABASE_URL: postgresql://msoa:${DB_PASSWORD:?Set DB_PASSWORD}@db-analytics:5432/msoa
       KAFKA_BROKERS: kafka:9092
+      REGISTRY_URL: http://registry:8079
     depends_on:
       db-analytics:
         condition: service_healthy
@@ -146,6 +162,7 @@ services:
     image: msoa-lab9-gateway:local
     volumes:
     - ./.runtime/gateway:/run/identity:ro
+    - ./.runtime/discovery:/run/discovery:ro
     read_only: true
     tmpfs:
     - /data:uid=1000,gid=1000,mode=0700
@@ -163,6 +180,8 @@ services:
     - payments
     - shipping
     - analytics
+    environment:
+      REGISTRY_URL: http://registry:8079
   db-auth:
     image: postgres:16
     environment:
@@ -285,6 +304,11 @@ services:
       KAFKA_NUM_PARTITIONS: '1'
     volumes:
     - kafka-data:/var/lib/kafka/data
+  registry:
+    build: ./registry
+    volumes:
+    - ./.runtime/discovery:/run/discovery:ro
+    read_only: true
 volumes:
   db-auth: {}
   db-catalog: {}

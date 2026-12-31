@@ -1,3 +1,4 @@
+import {discover} from "./discovery.mjs";
 import http from "node:http";
 import https from "node:https";
 import { validate, deny, connect, tls } from "./security.mjs";
@@ -90,12 +91,13 @@ export function gateway(ports, lab) {
       const headers = {};
       for (const k of ["authorization", "content-type", "idempotency-key"])
         if (req.headers[k]) headers[k] = req.headers[k];
+      const address = await discover(target, Number(process.env["TLS_" + target] || 9443));
       const r = https.request(
         {
           ...tls("gateway"),
-          host: process.env.CONTAINER_MODE ? target : "127.0.0.1",
+          host: address.hostname,
           servername: target,
-          port: Number(process.env["TLS_" + target] || 9443),
+          port: address.port,
           path: req.url,
           method: req.method,
           headers,
