@@ -11,6 +11,8 @@ try {
     cpSync(dir + "/" + n, ".runtime/" + n, { recursive: true });
   mkdirSync(".runtime/discovery",{recursive:true,mode:0o755});
   writeFileSync(".runtime/discovery/key",randomBytes(32).toString("hex"),{mode:0o644});
+  const brokerSecret=randomBytes(24).toString("hex");
+  writeFileSync(".runtime/rabbitmq.env","RABBITMQ_DEFAULT_USER=msoa\nRABBITMQ_DEFAULT_PASS="+brokerSecret+"\nRABBITMQ_URL=amqp://msoa:"+brokerSecret+"@rabbitmq:5672\n",{mode:0o600});
   console.log(
     "Created one-day demo identities. Recreate the containers after rotation.",
   );

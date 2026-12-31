@@ -91,6 +91,10 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    env_file:
+    - ./.runtime/rabbitmq.env
   payments:
     build: ./services/payments
     image: msoa-lab9-payments:local
@@ -135,6 +139,10 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    env_file:
+    - ./.runtime/rabbitmq.env
   analytics:
     build: ./services/analytics
     image: msoa-lab9-analytics:local
@@ -309,6 +317,19 @@ services:
     volumes:
     - ./.runtime/discovery:/run/discovery:ro
     read_only: true
+  rabbitmq:
+    image: rabbitmq:3.13-alpine
+    env_file:
+    - ./.runtime/rabbitmq.env
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
 volumes:
   db-auth: {}
   db-catalog: {}
